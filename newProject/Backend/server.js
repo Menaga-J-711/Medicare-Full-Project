@@ -22,6 +22,7 @@ const app = express();
 app.get("/ping", (req, res) => {
   res.send("SERVER IS ALIVE");
 });
+
 app.post("/__test", (req, res) => {
   res.status(200).json({ alive: true });
 });
@@ -34,7 +35,7 @@ app.use(express.urlencoded({ extended: true }));
 connectDB();
 
 // ===============================
-// 🔥 SOCKET.IO SETUP (SAFE)
+// 🔥 SOCKET.IO SETUP
 // ===============================
 const server = http.createServer(app);
 
@@ -44,14 +45,8 @@ const io = new Server(server, {
     methods: ["GET", "POST"]
   }
 });
-const io = require("socket.io")(server, {
-  cors: {
-    origin: "*",
-  },
-});
 
-// app.set("io", io); // ✅ MUST EXIST
-// ✅ VERY IMPORTANT (THIS FIXES THE ERROR)
+// Make Socket.IO available to routes
 app.set("io", io);
 
 // ===============================
