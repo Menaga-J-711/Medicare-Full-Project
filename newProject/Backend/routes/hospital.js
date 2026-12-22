@@ -18,6 +18,57 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
 }
 
 
+// 🌍 Real hospitals near a location from OpenStreetMap (free, no API key)
+async function fetchOsmHospitals(lat, lon, radiusKm) {
+  const r = Math.round(radiusKm * 1000);
+  const query = `[out:json][timeout:25];(
+    node["amenity"="hospital"](around:${r},${lat},${lon});
+    way["amenity"="hospital"](around:${r},${lat},${lon});
+    relation["amenity"="hospital"](around:${r},${lat},${lon});
+  );out center tags;`;
+
+  const response = await fetch("https://overpass-api.de/api/interpreter", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "MediCare-Emergency-Project/1.0",
+    },
+    body: "data=" + encodeURIComponent(query),
+  });
+  if (!response.ok) throw new Error(`Overpass error ${response.status}`);
+  const json = await response.json();
+
+  return (json.elements || [])
+    .map((el) => {
+      const hLat = el.lat ?? el.center?.lat;
+      const hLon = el.lon ?? el.center?.lon;
+      if (hLat === undefined || hLon === undefined) return null;
+      const t = el.tags || {};
+      return {
+        id: `osm-${el.type}-${el.id}`,
+        name: t.name || "Unnamed hospital",
+        address:
+          [t["addr:housenumber"], t["addr:street"], t["addr:suburb"]].filter(Boolean).join(", ") ||
+          "Address not listed",
+        city: t["addr:city"] || "",
+        latitude: hLat,
+        longitude: hLon,
+        bloodGroups: [],
+        ambulanceAvailable: false,
+        ambulanceNumber: null,
+        phone: t.phone || t["contact:phone"] || null,
+        doctorsAvailable: null,
+        distance: Number(getDistanceKm(lat, lon, hLat, hLon).toFixed(2)),
+        source: "openstreetmap",
+        availabilityKnown: false,
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.distance - b.distance);
+}
+
+
+
 
 
 // Get all hospitals
@@ -78,18 +129,29 @@ router.post("/search", async (req, res) => {
       );
     }
 
+        // 🔹 Skip hospitals with missing coordinates
+    results = results.filter((h) => !Number.isNaN(h.distance));
+
     // 🔹 Sort by nearest first
     results.sort((a, b) => a.distance - b.distance);
 
-    // 🔹 Primary filter: within 30 km
+    // 🔹 1st choice: our database (has doctors / ambulance / blood data)
     const nearby = results.filter((h) => h.distance <= 30);
+    if (nearby.length > 0) {
+      return res.json(nearby.map((h) => ({ ...h, source: "database", availabilityKnown: true })));
+    }
 
-    // 🔹 EMERGENCY FALLBACK
-    // If no hospitals within 30km → return nearest hospitals anyway
-    const finalResults =
-      nearby.length > 0 ? nearby : results.slice(0, 5);
+    // 🔹 2nd choice: real hospitals near the user from OpenStreetMap
+    try {
+      const osmHospitals = await fetchOsmHospitals(Number(latitude), Number(longitude), 10);
+      if (osmHospitals.length > 0) return res.json(osmHospitals.slice(0, 15));
+    } catch (osmErr) {
+      console.error("🌍 OpenStreetMap lookup failed:", osmErr.message);
+    }
 
-    res.json(finalResults);
+    // 🔹 Last fallback: nearest hospitals from our database
+    res.json(results.slice(0, 5).map((h) => ({ ...h, source: "database", availabilityKnown: true })));
+
   } catch (err) {
     console.error("🔥 Hospital search error:", err);
     res.status(500).json({ message: "Server error" });
