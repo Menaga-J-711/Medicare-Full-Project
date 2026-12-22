@@ -136,7 +136,7 @@ router.post("/search", async (req, res) => {
     results.sort((a, b) => a.distance - b.distance);
 
     // 🔹 1st choice: our database (has doctors / ambulance / blood data)
-    const nearby = results.filter((h) => h.distance <= 30);
+    const nearby = results.filter((h) => h.distance <= 15);
     if (nearby.length > 0) {
       return res.json(nearby.map((h) => ({ ...h, source: "database", availabilityKnown: true })));
     }
