@@ -1,4 +1,4 @@
-```js
+// ```js
 const express = require("express");
 const router = express.Router();
 const Appointment = require("../models/Appointment");
@@ -51,72 +51,72 @@ router.post("/", async (req, res) => {
   }
 });
 
-// ===============================
-// SEND OTP
-// ===============================
-router.post("/send-otp", async (req, res) => {
-  const { email } = req.body;
+// // ===============================
+// // SEND OTP
+// // ===============================
+// router.post("/send-otp", async (req, res) => {
+//   const { email } = req.body;
 
-  try {
-    const appointment = await Appointment.findOne({ email });
-    if (!appointment) {
-      return res.status(404).json({
-        message: "No appointment found for this email",
-      });
-    }
+//   try {
+//     const appointment = await Appointment.findOne({ email });
+//     if (!appointment) {
+//       return res.status(404).json({
+//         message: "No appointment found for this email",
+//       });
+//     }
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+//     const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
-    await OtpVerification.deleteMany({ email });
-    await new OtpVerification({ email, otp }).save();
+//     await OtpVerification.deleteMany({ email });
+//     await new OtpVerification({ email, otp }).save();
 
-    // 📩 Mail config
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: "yourgmail@gmail.com", // ⚠️ replace
-        pass: "your-app-password",   // ⚠️ replace
-      },
-    });
+//     // 📩 Mail config
+//     const transporter = nodemailer.createTransport({
+//       service: "gmail",
+//       auth: {
+//         user: "yourgmail@gmail.com", // ⚠️ replace
+//         pass: "your-app-password",   // ⚠️ replace
+//       },
+//     });
 
-    await transporter.sendMail({
-      from: '"MediCare Queue" <yourgmail@gmail.com>',
-      to: email,
-      subject: "Your Queue Access OTP",
-      text: `Your OTP to join the MediCare Queue is ${otp}. It expires in 5 minutes.`,
-    });
+//     await transporter.sendMail({
+//       from: '"MediCare Queue" <yourgmail@gmail.com>',
+//       to: email,
+//       subject: "Your Queue Access OTP",
+//       text: `Your OTP to join the MediCare Queue is ${otp}. It expires in 5 minutes.`,
+//     });
 
-    res.json({ message: "OTP sent successfully" });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Error sending OTP" });
-  }
-});
+//     res.json({ message: "OTP sent successfully" });
+//   } catch (error) {
+//     console.error(error);
+//     res.status(500).json({ message: "Error sending OTP" });
+//   }
+// });
 
-// ===============================
-// VERIFY OTP
-// ===============================
-router.post("/verify-otp", async (req, res) => {
-  const { email, otp } = req.body;
+// // ===============================
+// // VERIFY OTP
+// // ===============================
+// router.post("/verify-otp", async (req, res) => {
+//   const { email, otp } = req.body;
 
-  try {
-    const record = await OtpVerification.findOne({ email, otp });
+//   try {
+//     const record = await OtpVerification.findOne({ email, otp });
 
-    if (!record) {
-      return res.status(400).json({
-        message: "Invalid or expired OTP",
-      });
-    }
+//     if (!record) {
+//       return res.status(400).json({
+//         message: "Invalid or expired OTP",
+//       });
+//     }
 
-    await OtpVerification.deleteMany({ email });
+//     await OtpVerification.deleteMany({ email });
 
-    res.json({ message: "OTP verified successfully" });
-  } catch (error) {
-    res.status(500).json({
-      message: "Server error verifying OTP",
-    });
-  }
-});
+//     res.json({ message: "OTP verified successfully" });
+//   } catch (error) {
+//     res.status(500).json({
+//       message: "Server error verifying OTP",
+//     });
+//   }
+// });
 
 module.exports = router;
-```
+
