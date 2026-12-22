@@ -69,53 +69,68 @@ const EmergencyPopup = ({ onClose }) => {
         setLocationInput(`${lat}, ${lng}`);
         setLoadingLocation(false);
       },
-      () => {
-        setLocationError("Unable to fetch location. You can type your city.");
+        (err) => {
+        const msg =
+          err.code === 1 ? "Location permission denied. Please allow location or type your city."
+          : err.code === 3 ? "Location took too long. Type your city or try again."
+          : "Unable to fetch location. You can type your city.";
+        setLocationError(msg);
         setLoadingLocation(false);
       },
+
       { enableHighAccuracy: true, timeout: 20000 }
     );
   };
 
   const geocodeLocation = async (place) => {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}`
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(place)}`
     );
+    if (!res.ok) return null;
     const data = await res.json();
     if (!data || data.length === 0) return null;
     return { latitude: parseFloat(data[0].lat), longitude: parseFloat(data[0].lon) };
   };
 
-  const handleSubmit = async (e) => {
+
+   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!locationInput) { alert("📍 Please enter or allow location"); return; }
     setLoadingHospitals(true);
-    let finalCoords = coords;
-    if (locationInput.includes(",")) {
-      const [lat, lng] = locationInput.split(",").map((v) => parseFloat(v.trim()));
-      if (!isNaN(lat) && !isNaN(lng)) finalCoords = { latitude: lat, longitude: lng };
-    }
-    if (!finalCoords) {
-      const geo = await geocodeLocation(locationInput);
-      if (!geo) { alert("❌ Location not found. Try a nearby city."); setLoadingHospitals(false); return; }
-      finalCoords = geo;
-    }
     try {
+      let finalCoords = coords;
+      if (locationInput.includes(",")) {
+        const [lat, lng] = locationInput.split(",").map((v) => parseFloat(v.trim()));
+        if (!isNaN(lat) && !isNaN(lng)) finalCoords = { latitude: lat, longitude: lng };
+      }
+      if (!finalCoords) {
+        const geo = await geocodeLocation(locationInput);
+        if (!geo) { alert("❌ Location not found. Try a nearby city."); return; }
+        finalCoords = geo;
+      }
       const res = await fetch(`${API_URL}/api/hospitals/search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ latitude: finalCoords.latitude, longitude: finalCoords.longitude, bloodGroup }),
       });
       const data = await res.json();
-      if (!Array.isArray(data) || data.length === 0) alert("⚠️ No nearby hospitals found. Showing closest results.");
+      if (!res.ok || !Array.isArray(data)) {
+        alert(data?.message || "Server error while fetching hospitals.");
+        return;
+      }
+      if (data.length === 0) {
+        alert("⚠️ No hospitals found near this location. Try without blood group or a nearby city.");
+        return;
+      }
       setHospitalResults(data);
       setShowHospitalList(true);
     } catch {
-      alert("Server error while fetching hospitals.");
+      alert("Could not reach the server. Please check your internet and try again.");
     } finally {
       setLoadingHospitals(false);
     }
   };
+
 
   // ── JSX ─────────────────────────────────────────────────────
   return (
