@@ -10,12 +10,13 @@ router.post("/", async (req, res) => {
 
     const { location, bloodGroup } = req.body;
 
-    if (!location || !bloodGroup) {
-      console.log("❌ Missing fields:", req.body);
-      return res.status(400).json({ msg: "Location and blood group are required" });
+        if (!location) {
+      console.log("❌ Missing location:", req.body);
+      return res.status(400).json({ msg: "Location is required" });
     }
 
-    const newEmergency = new Emergency({ location, bloodGroup });
+    const newEmergency = new Emergency({ location, bloodGroup: bloodGroup || "Unknown" });
+
     await newEmergency.save();
 
     console.log("✅ Emergency saved:", newEmergency);
