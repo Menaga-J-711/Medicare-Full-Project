@@ -59,6 +59,9 @@ app.use("/api/hospitals", hospitalRoutes);
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/queue", queueRoutes);
 app.use("/api/otp", otpRoutes);
+app.use("/api/bloodbanks", require("./routes/bloodbank"));
+
+
 
 // ===============================
 // 🔌 SOCKET CONNECTION
