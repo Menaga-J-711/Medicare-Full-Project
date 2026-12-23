@@ -98,13 +98,13 @@ const handleJoinDirect = () => {
         <ul className="nav-links">
           <li><Link to="/">Emergency</Link></li>
           <li><Link to="/findhospital">Find Hospitals</Link></li>
-          <li><Link to="/login">Login</Link></li>
+          <li><Link to="/login">Login/SignUp</Link></li>
           <li>
             <button onClick={handleJoinQueue} className="queue-btn">🚑 Join Queue</button>
           </li>
         </ul>
       </motion.nav>
-
+ 
       {/* ✅ UPDATED MODAL (OTP REMOVED ONLY) */}
       <AnimatePresence>
         {showModal && (
@@ -248,14 +248,14 @@ const handleJoinDirect = () => {
       <motion.section
         className="find-hospital"
         initial={{ opacity: 0, y: 60 }}
-        viewport={{ once: true }}
+        // viewport={{ once: true }}
         viewport={{ once: true, amount: 0.18 }}
         transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
       >
         <motion.h2
           initial={{ opacity: 0, y: 28 }}
           viewport={{ once: true }}
-          viewport={{ once: true }}
+          // viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
           Find Hospitals in Your City
@@ -266,7 +266,7 @@ const handleJoinDirect = () => {
           onSubmit={handleSearch}
           initial={{ opacity: 0, y: 20 }}
           viewport={{ once: true }}
-          viewport={{ once: true }}
+          // viewport={{ once: true }}
           transition={{ delay: 0.18, duration: 0.6 }}
         >
           <input
@@ -316,7 +316,7 @@ const handleJoinDirect = () => {
         <motion.h2
           initial={{ opacity: 0, y: 30 }}
           viewport={{ once: true }}
-          viewport={{ once: true }}
+          // viewport={{ once: true }}
           transition={{ duration: 0.65 }}
         >
           Why Choose Us?
