@@ -4,6 +4,8 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import "./HospitalListPopup.css";
+import BloodBankList from "./BloodBankList";
+
 
 const overlayAnim = {
   hidden:  { opacity: 0 },
@@ -32,7 +34,8 @@ const stagger = {
   visible: { transition: { staggerChildren: 0.09 } },
 };
 
-const HospitalListPopup = ({ hospitals = [], onClose }) => {
+const HospitalListPopup = ({ hospitals = [], onClose, bloodBanks = [], loadingBloodBanks = false }) => {
+
   return (
     <AnimatePresence>
       <motion.div
@@ -117,18 +120,23 @@ const HospitalListPopup = ({ hospitals = [], onClose }) => {
                       <div className="info-item">
                         <span className="info-label">🩸 Blood Groups</span>
                         <span className="info-value">
-                          {h.bloodGroups?.length ? h.bloodGroups.join(", ") : "N/A"}
+                            {h.availabilityKnown === false ? "Not updated" : h.bloodGroups?.length ? h.bloodGroups.join(", ") : "N/A"}
+
                         </span>
                       </div>
                       <div className="info-item">
                         <span className="info-label">👨‍⚕️ Doctors</span>
-                        <span className="info-value">{h.doctorsAvailable ?? 0} Available</span>
+                          <span className="info-value">
+                            {h.availabilityKnown === false ? "Availability not updated" : `${h.doctorsAvailable ?? 0} Available`}
+                        </span>
+
                       </div>
                       <div className="info-item">
                         <span className="info-label">🚑 Ambulance</span>
-                        <span className={`info-value badge ${h.ambulanceAvailable ? "badge-green" : "badge-red"}`}>
-                          {h.ambulanceAvailable ? "✅ Available" : "❌ Not Available"}
-                        </span>
+                          <span className={`info-value ${h.availabilityKnown === false ? "" : `badge ${h.ambulanceAvailable ? "badge-green" : "badge-red"}`}`}>
+                            {h.availabilityKnown === false ? "Not updated · Call 108" : h.ambulanceAvailable ? "✅ Available" : "❌ Not Available"}
+                          </span>
+
                       </div>
                     </div>
 
@@ -153,6 +161,18 @@ const HospitalListPopup = ({ hospitals = [], onClose }) => {
                           📞 Call Ambulance
                         </motion.button>
                       )}
+                        {h.availabilityKnown === false && (
+                        <motion.button
+                          className="ambulance-btn"
+                          onClick={() => window.open(`tel:${h.phone ? h.phone.replace(/[^0-9+]/g, "") : "108"}`)}
+                          whileHover={{ scale: 1.05, y: -2 }}
+                          whileTap={{ scale: 0.97 }}
+                        >
+                          📞 {h.phone ? "Call Hospital" : "Call 108"}
+                        </motion.button>
+                      )}
+                      <BloodBankList bloodBanks={bloodBanks} loading={loadingBloodBanks} />
+
                     </div>
 
                   </motion.div>
