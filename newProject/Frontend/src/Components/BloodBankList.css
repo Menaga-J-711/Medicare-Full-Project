@@ -1,0 +1,15 @@
+.bb-section { margin-top: 24px; }
+.bb-title { margin: 0 0 4px; font-size: 1.1rem; }
+.bb-note { margin: 0 0 12px; font-size: 0.8rem; opacity: 0.7; }
+.bb-empty { margin-top: 20px; font-size: 0.9rem; opacity: 0.75; }
+.bb-card { padding: 14px; margin-bottom: 10px; border-radius: 12px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
+.bb-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.bb-distance { white-space: nowrap; font-size: 0.85rem; font-weight: 600; color: #e53935; }
+.bb-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 20px;
+  font-size: 0.75rem; background: rgba(229,57,53,0.12); color: #e53935; }
+.bb-address { margin: 6px 0 0; font-size: 0.85rem; opacity: 0.85; }
+.bb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bb-btn { padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; text-decoration: none;
+  border: 1px solid currentColor; color: inherit; }
+.bb-btn-red { background: #e53935; border-color: #e53935; color: #fff; }
