@@ -18,35 +18,60 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
 }
 
 
-// 🌍 Real hospitals near a location from OpenStreetMap (free, no API key)
+// 🌍 Real hospitals + clinics near a location from OpenStreetMap (free, no API key)
+const OVERPASS_SERVERS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+];
+
 async function fetchOsmHospitals(lat, lon, radiusKm) {
   const r = Math.round(radiusKm * 1000);
   const query = `[out:json][timeout:25];(
-    node["amenity"="hospital"](around:${r},${lat},${lon});
-    way["amenity"="hospital"](around:${r},${lat},${lon});
-    relation["amenity"="hospital"](around:${r},${lat},${lon});
+    nwr["amenity"="hospital"](around:${r},${lat},${lon});
+    nwr["amenity"="clinic"](around:${r},${lat},${lon});
+    nwr["healthcare"="hospital"](around:${r},${lat},${lon});
   );out center tags;`;
 
-  const response = await fetch("https://overpass-api.de/api/interpreter", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "MediCare-Emergency-Project/1.0",
-    },
-    body: "data=" + encodeURIComponent(query),
-  });
-  if (!response.ok) throw new Error(`Overpass error ${response.status}`);
-  const json = await response.json();
+  let json = null;
+  for (const server of OVERPASS_SERVERS) {
+    try {
+      const response = await fetch(server, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "User-Agent": "MediCare-Emergency-Project/1.0",
+        },
+        body: "data=" + encodeURIComponent(query),
+        signal: AbortSignal.timeout(20000),
+      });
+      const text = await response.text();
+      if (!response.ok || !text.trim().startsWith("{")) {
+        console.error(`🌍 ${server} failed (${response.status})`);
+        continue; // try the next server
+      }
+      json = JSON.parse(text);
+      break;
+    } catch (e) {
+      console.error(`🌍 ${server} error:`, e.message);
+    }
+  }
+  if (!json) throw new Error("All OpenStreetMap servers failed");
 
+  const seen = new Set();
   return (json.elements || [])
     .map((el) => {
       const hLat = el.lat ?? el.center?.lat;
       const hLon = el.lon ?? el.center?.lon;
       if (hLat === undefined || hLon === undefined) return null;
       const t = el.tags || {};
+      const key = `${el.type}-${el.id}`;
+      if (seen.has(key)) return null;
+      seen.add(key);
       return {
-        id: `osm-${el.type}-${el.id}`,
+        id: `osm-${key}`,
         name: t.name || "Unnamed hospital",
+        type: t.amenity === "clinic" ? "Clinic" : "Hospital",
         address:
           [t["addr:housenumber"], t["addr:street"], t["addr:suburb"]].filter(Boolean).join(", ") ||
           "Address not listed",
