@@ -401,3 +401,11 @@
   .login-section   { padding:1.6rem 1.3rem; }
   .login-section h2 { font-size:1.5rem; }
 }
+
+
+/* ── User Login / Sign Up toggle (blue, patient side) ── */
+.role-toggle-btn.active-user {
+  border-color: #0ea5e9;
+  background: #e0f2fe;
+  color: #0369a1;
+}
