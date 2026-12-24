@@ -63,6 +63,22 @@ app.use("/api/bloodbanks", require("./routes/bloodbank"));
 
 
 
+
+// Hospital list for the login dropdown
+const Hospital = require("./models/Hospital");
+app.get("/api/hospital-list", async (req, res) => {
+  try {
+    const list = await Hospital.find({}, "name city").sort({ city: 1, name: 1 }).lean();
+    res.json(list);
+  } catch (err) {
+    console.error("HOSPITAL LIST ERROR:", err);
+    res.status(500).json({ message: "Could not load hospitals" });
+  }
+});
+
+
+
+
 // ===============================
 // 🔌 SOCKET CONNECTION
 // ===============================

@@ -6,7 +6,7 @@ const mongoose = require("mongoose");
 const Admin = require("../models/Admin");
 const Doctor = require("../models/Doctor");
 const Hospital = require("../models/Hospital");
-const bcrypt = require("bcryptjs");
+// const bcrypt = require("bcryptjs");
 const PatientUser = require("../models/PatientUser");
 
 
