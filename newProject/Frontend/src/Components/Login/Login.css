@@ -403,9 +403,9 @@
 }
 
 
-/* ── User Login / Sign Up toggle (blue, patient side) ── */
+/* User Login / Sign Up toggle active state */
 .role-toggle-btn.active-user {
-  border-color: #0ea5e9;
-  background: #e0f2fe;
-  color: #0369a1;
+  background: var(--user-color, #2563eb);
+  color: #fff;
+  border-color: transparent;
 }
