@@ -29,32 +29,39 @@ const DoctorAdminLogin = () => {
   const [hospital, setHospital] = useState("");
   const [loading,  setLoading]  = useState(false);
 
-  // ── original handler ──
+   // ── login handler ──
+  const API = "http://localhost:5000"; // change back to Render URL before git push
+
   const handleLogin = async () => {
     setLoading(true);
     try {
       let response;
       if (role === "doctor") {
-        response = await fetch("https://medicare-full-project.onrender.com/api/doctors/login", {
+        response = await fetch(`${API}/api/doctors/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ doctorId, email, password }),
         });
       } else {
-        response = await fetch("https://medicare-full-project.onrender.com/api/auth/login", {
+        const hospitalId = HOSPITAL_IDS[hospital];
+        if (!hospitalId) { alert("Please select a hospital"); return; }
+        response = await fetch(`${API}/api/auth/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ role: "admin", hospital, email, password }),
+          body: JSON.stringify({ role: "admin", hospitalId, email, password }),
         });
       }
       const data = await response.json();
-      if (!response.ok) { alert(data.message); return; }
+      if (!response.ok) { alert(data.message || data.msg || "Login failed"); return; }
+      if (data.token) localStorage.setItem("token", data.token);
       if (role === "doctor") navigate("/queue/");
-      else navigate("/admin-dashboard", { state: { hospital } });
+      else navigate("/admin-dashboard", { state: { hospital, hospitalId: HOSPITAL_IDS[hospital] } });
     } catch (error) {
       console.error(error);
       alert("Server error");
     } finally { setLoading(false); }
+  
+
   };
 
   return (
