@@ -26,26 +26,26 @@ router.post("/login", async (req, res) => {
       return res.status(404).json({ msg: "Hospital not found" });
     }
 
-    let user;
+     let user;
 
     if (role === "admin") {
-      // Search with hospital as STRING (because it's stored as string in DB)
-      user = await Admin.findOne({ email, hospital: hospitalId });
+      // Find by email, then compare hospital as text (works if Atlas saved it as String or ObjectId)
+      user = await Admin.findOne({ email: email.trim().toLowerCase() }).lean();
     } else if (role === "doctor") {
-      // Search with hospital as STRING (because it's stored as string in DB)
-      user = await Doctor.findOne({ email, hospital: hospitalId });
+      user = await Doctor.findOne({ email: email.trim().toLowerCase() }).lean();
     } else {
-      return res.status(400).json({ msg: "Invalid role" });
+      return res.status(400).json({ msg: "Invalid role", message: "Invalid role" });
     }
 
-    if (!user) {
-      return res.status(401).json({ msg: "Invalid credentials" });
+    if (!user || String(user.hospital) !== String(hospitalId)) {
+      return res.status(401).json({ msg: "Invalid credentials", message: "Invalid email, password or hospital" });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(password, (user.password || "").trim());
     if (!isMatch) {
-      return res.status(401).json({ msg: "Invalid credentials" });
+      return res.status(401).json({ msg: "Invalid credentials", message: "Invalid email, password or hospital" });
     }
+
 
     const token = jwt.sign(
       {

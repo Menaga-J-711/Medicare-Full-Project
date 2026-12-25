@@ -9,6 +9,15 @@ const fadeUp = {
 };
 const stagger = { hidden:{}, visible:{ transition:{ staggerChildren:0.08 } } };
 
+
+
+// Hospital name → Atlas _id (copy from MongoDB Atlas → hospitals collection)
+const HOSPITAL_IDS = {
+  "Medicare General Hospital":     "69744ea44ab50ee072fe7162",
+  // "MedLife Medical Center": "PASTE_MEDLIFE_ID_HERE",
+  // "Global Health Hospital": "PASTE_GLOBAL_HEALTH_ID_HERE",
+};
+
 const DoctorAdminLogin = () => {
   const navigate = useNavigate();
 
@@ -100,9 +109,9 @@ const DoctorAdminLogin = () => {
             <label className="form-label">Hospital</label>
             <select className="login-select" value={hospital} onChange={e => setHospital(e.target.value)}>
               <option value="">Select Hospital</option>
-              <option>City Care Hospital</option>
-              <option>MedLife Medical Center</option>
-              <option>Global Health Hospital</option>
+              <option>Medicare General Hospital</option>
+              {/* <option>MedLife Medical Center</option>
+              <option>Global Health Hospital</option> */}
             </select>
           </motion.div>
         )}
